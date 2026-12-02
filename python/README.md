@@ -24,9 +24,9 @@ Each folder holds its lessons and two Markdown files:
 - **`summary.md`** is for revising. For each lesson it lists the tips to
   remember, with the mistakes to avoid, and what to expect when the topic comes
   up in competitive programming (CP) and in interview problems (DSA).
-- **`problems.md`** lists problems to practise, lesson by lesson, with a link,
-  the level and a hint for each. They are free LeetCode problems, plus two
-  CSES problems for reading input.
+- **`problems.md`** lists problems to practise, lesson by lesson, with a link
+  and the level for each. They are free LeetCode problems, plus two CSES
+  problems for reading input.
 
 Run one lesson (from this folder):
 
