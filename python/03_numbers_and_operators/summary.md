@@ -37,7 +37,6 @@ Dividing `7` and `-7` by `2`:
   `-123 // 10` is `-13`. Drop the sign first: `abs(-123) % 10 == 3`.
 - C++ and Java cut towards zero instead: there `-7 / 2` is `-3` and `-7 % 2`
   is `-1`. So code copied from them can give different answers in Python.
-- `^` is not power but XOR, an operator on bits (binary digits): `2 ^ 3 == 1`.
 - `** 0.5` gives a float, so on big numbers the square root can be off by
   one: `int((10**16 - 1) ** 0.5)` is `10**8`, not `99999999`. `math.isqrt(n)`
   gives the exact integer square root (the math module: 04_math_functions.py).
@@ -46,6 +45,27 @@ Dividing `7` and `-7` by `2`:
   So `==` can fail: round before you compare, or stay in integers.
 - `int()` cuts off the fraction, so `int(0.57 * 100) == 56`: `0.57 * 100` is
   `56.99999999999999`, a tiny bit under 57. Use `round()` to get 57.
+
+Integers are stored in binary (base 2, only the digits 0 and 1): 6 is `110`,
+which is 4 + 2, and `f'{6:b}'` shows it (02_strings/02_formatted_strings.py).
+The operators on bits work on those digits:
+
+| Operator | Gives | Example |
+|---|---|---|
+| `a & b` | AND: 1 where both bits are 1 | `6 & 3 == 2`: `110` and `011` give `010` |
+| `a ^ b` | XOR: 1 where the bits differ | `6 ^ 3 == 5`: `110` and `011` give `101` |
+| `x << k` | shift left: k zeros added on the right | `3 << 2 == 12`: `11` becomes `1100` |
+| `x >> k` | shift right: the last k bits dropped | `13 >> 2 == 3`: `1101` becomes `11` |
+
+- `^` is XOR, not power: `2 ^ 3 == 1`, because `10` and `11` differ only in
+  the last bit. Power is `**`: `2 ** 3 == 8`.
+- `x << k` is `x * 2**k`, so `1 << k` is `2**k`: `1 << 10 == 1024`. And
+  `x >> k` is `x // 2**k`, rounded down like `//`: `-5 >> 1 == -3`.
+- `n & 1` is the last bit: 1 when n is odd and 0 when n is even, also for a
+  negative n (`-3 & 1 == 1`).
+- `n & (n - 1)` removes the lowest 1 bit: `12 & 11 == 8` (`1100` becomes
+  `1000`). A power of two has just one 1 bit, so `n > 0 and n & (n - 1) == 0`
+  checks for one. Without `n > 0`, 0 would pass too, because `0 & -1 == 0`.
 
 ### What to expect in CP/DSA
 
@@ -73,6 +93,15 @@ Dividing `7` and `-7` by `2`:
   `9.2 * 10**18`, but in Python `a * b` is exact at any size.
 - `pow(a, b, m)` gives `a ** b % m` fast. `a ** b % m` first builds the whole
   of `a ** b`, which is very slow when `b` is big, like `10**15`.
+- In solutions you will see `n & 1` for "is n odd?" and `n >> 1` for halving
+  n. `n % 2` and `n // 2` give the same answers, negative n included, and
+  read more clearly.
+- Bit k of n, counting from 0 at the right, is `(n >> k) & 1`.
+  `bin(n).count('1')` counts the 1 bits (Python 3.10+ also has
+  `n.bit_count()`).
+- Later, in DSA, an integer can stand for a set of items: bit i is 1 when
+  item i is in the set (a bitmask). With n items, `range(1 << n)` goes
+  through all `2**n` sets (05_loops).
 
 ## 2. Augmented assignment operators
 
@@ -135,6 +164,12 @@ Lesson: [03_operator_precedence.py](03_operator_precedence.py)
   flips +1, -1, +1, ... is `(-1) ** k`, with brackets, because `-1 ** k` is
   `-(1 ** k)`, which is always -1.
 - The maths goes before comparisons, so `n % 2 == 0` needs no brackets.
+- The operators on bits (section 1) come after `+ -` and before the
+  comparisons: `<<` and `>>` first, then `&`, then `^`. So `1 << n - 1` is
+  `1 << (n - 1)`, but `x << 1 + 1` is `x << 2`: for `2 * x + 1`, write
+  `(x << 1) + 1`.
+- `n & 1 == 0` means `(n & 1) == 0`, because `&` goes before `==`. C++ reads
+  it as `n & (1 == 0)`, so there you must write `(n & 1) == 0`.
 - `and` goes before `or`, so `a or b and c` is `a or (b and c)`:
   `True or False and False` is True, but `(True or False) and False` is
   False. When you mix `and` with `or`, add brackets.
@@ -170,6 +205,12 @@ Lesson: [04_math_functions.py](04_math_functions.py)
   2.67499999... (floats are not exact: 01_arithmetic_operators.py, section 7).
 - `abs(a - b)` is the distance between `a` and `b`, either way round:
   `abs(3 - 10) == 7` and `abs(10 - 3) == 7`.
+- `max()` and `min()` are built in too. They take two or more values,
+  `max(3, 7, 5) == 7`, or one list of them: `min([3, 7, 5]) == 3`
+  (06_collections/02_list_methods.py).
+- They compare with `>` and `<`, so numbers kept as text compare as text:
+  `max('10', '9') == '9'`, because `'9'` comes after `'1'`. Turn them into
+  integers first: `max(int('10'), int('9')) == 10`.
 - `math.floor()` rounds down and `math.ceil()` rounds up. For a negative
   number, down is away from zero: `math.floor(-8.34) == -9`, while
   `math.ceil(-8.34) == -8`. `int(-8.34)` is `-8` too: it cuts towards 0.
@@ -193,6 +234,8 @@ Lesson: [04_math_functions.py](04_math_functions.py)
   not `int()`: `int(0.57 * 100)` is 56, but `round(0.57 * 100)` is 57.
 - The distance on a grid, moving only along rows and columns (the Manhattan
   distance), is `abs(x1 - x2) + abs(y1 - y2)`.
+- `abs(a - b) <= k` checks that `a` and `b` are at most k apart, whichever is
+  bigger: `abs(3 - 5) <= 2` and `abs(5 - 3) <= 2` are both True.
 - Rounding up a division of integers is common: 10 items in boxes of 4 need
   `(10 + 4 - 1) // 4 == 3` boxes (`(a + b - 1) // b` needs `b > 0`). Or use
   `-(-a // b)`: `//` rounds `-a / b` down, and the minus flips it.
@@ -202,3 +245,11 @@ Lesson: [04_math_functions.py](04_math_functions.py)
   with `c * b` instead: exact integers. `2 * 9 == 3 * 6`, so `2 / 6` equals
   `3 / 9`. Compare slopes (how steep a line is) the same way.
 - If floats can't be avoided, check `abs(x - y) < 1e-9`.
+- Keep the best so far with `best = max(best, x)` for each new x (a loop,
+  05_loops). Start `best` at a value no answer can be below: 0 for a length
+  or a count, or `float('-inf')` (minus infinity) when answers can be
+  negative.
+- Two ranges, from `a1` to `b1` and from `a2` to `b2`, overlap from
+  `max(a1, a2)` to `min(b1, b2)`. The length of the overlap is
+  `max(0, min(b1, b2) - max(a1, a2))`: the `max(0, ...)` gives 0 when they
+  don't overlap at all.

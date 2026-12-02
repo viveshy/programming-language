@@ -39,6 +39,23 @@ Lesson: [01_strings.py](01_strings.py)
 - With a negative step, start must be the bigger index. With
   `word = 'abcdef'`, `word[4:1:-1] == 'edc'`, but `word[1:4:-1] == ''`,
   because walking backwards from 1 never reaches 4.
+- To reverse only the first k characters, cut first, then reverse:
+  `s[:k][::-1] + s[k:]`. `s[k - 1::-1]` looks shorter, but for k = 0 it is
+  `s[-1::-1]`, the whole string reversed, because -1 means the last index.
+- A number can't be sliced: with `n = 1200`, `n[::-1]` stops with a
+  TypeError. Reverse its text, then turn it back: `int(str(n)[::-1]) == 21`.
+  The zeros at the end came to the front, and `int()` drops them.
+- Reversing the text moves a minus sign to the end: `str(-123)[::-1]` is
+  `'321-'`, and `int('321-')` is a ValueError. Reverse `abs(n)` instead
+  (03_numbers_and_operators/04_math_functions.py), then put the minus back.
+  For the same reason, a negative number is never a palindrome.
+- Every character has a number, its code. `ord(c)` gives it, and `chr()`
+  turns a code back into the character: `ord('a') == 97` and
+  `chr(97) == 'a'`. `'a'` to `'z'` are 97 to 122 in a row, `'A'` to `'Z'` are
+  65 to 90, and `'0'` to `'9'` are 48 to 57.
+- So `ord(c) - ord('a')` is c's place in the alphabet, counting from 0:
+  `ord('c') - ord('a') == 2`. Going back, `chr(ord('a') + 2) == 'c'`.
+- `ord()` takes exactly one character: `ord('ab')` stops with a TypeError.
 
 ### What to expect in CP/DSA
 
@@ -59,6 +76,13 @@ Lesson: [01_strings.py](01_strings.py)
 - `s == s[::-1]` checks for a palindrome (the same both ways). To reverse each
   word of a sentence, split it into words first
   (06_collections/09_split_and_join.py), then use `[::-1]` on each.
+- Codes turn letters into numbers you can do maths with: a chessboard's
+  columns `'a'` to `'h'` become 0 to 7 with `ord(col) - ord('a')`. To shift a
+  letter k places round the alphabet, use
+  `chr((ord(c) - ord('a') + k) % 26 + ord('a'))`: the `% 26` wraps `'z'` back
+  round to `'a'` (03_numbers_and_operators/01_arithmetic_operators.py).
+- For a digit character, `int(c)` is clearer than `ord(c) - ord('0')`, which
+  you will see in C++ solutions. Both turn `'7'` into 7.
 
 ## 2. Formatted strings
 
